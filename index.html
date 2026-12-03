@@ -3,7 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Nicolas FGS. · Desarrollador Web Freelance</title>
+<title>Nicolás FGS. · Desarrollador Web Freelance</title>
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" type="image/png" href="img/favicon.png">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
 <meta name="description" content="Desarrollador Web Freelance. Consulta todos mis proyectos. Contáctame para el tuyo.">
 <style>
   :root {
@@ -46,15 +49,9 @@
     cursor: pointer;
   }
   .profile { text-align: center; margin-top: 8px; }
-  .avatar {
-    width: 96px; height: 96px;
-    border-radius: 50%;
-    margin: 0 auto 14px;
-    background: #cfd1d8 center / cover no-repeat;
-    display: grid; place-items: center;
-    font-size: 36px; font-weight: 700; color: #fff;
-  }
+  .logo { display: block; width: min(300px, 80%); height: auto; margin: 0 auto 10px; }
   .profile h1 { font-size: 24px; font-weight: 700; }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .profile p {
     max-width: 360px;
     margin: 6px auto 0;
@@ -215,8 +212,8 @@
   </div>
 
   <div class="profile">
-    <div class="avatar" id="avatar"></div>
-    <h1 id="name"></h1>
+    <img class="logo" src="img/logo.png" alt="Nicolás FGS." width="1000" height="296">
+    <h1 id="name" class="sr-only"></h1>
     <p id="bio"></p>
     <div class="socials" id="socials"></div>
   </div>
@@ -243,9 +240,8 @@
 <script>
   /* ====== EDITA AQUÍ TUS DATOS ====== */
   const profile = {
-    name: "Nicolas FGS.",
+    name: "Nicolás FGS.",
     bio: "Desarrollador Web Freelance. Consulta todos mis proyectos. Contáctame para el tuyo !!!",
-    photo: "",            // p. ej. "foto.jpg" (sube la imagen al repositorio)
     email: "",            // p. ej. "tucorreo@ejemplo.com"
     linkedin: "",         // URL de tu perfil de LinkedIn
     instagram: "",        // URL de tu perfil de Instagram
@@ -271,9 +267,6 @@
   // Perfil
   document.getElementById("name").textContent = profile.name;
   document.getElementById("bio").textContent = profile.bio;
-  const avatar = document.getElementById("avatar");
-  if (profile.photo) avatar.style.backgroundImage = `url("${profile.photo}")`;
-  else avatar.textContent = profile.name.charAt(0);
 
   const socials = document.getElementById("socials");
   [
