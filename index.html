@@ -136,6 +136,20 @@
     overflow: hidden;
     background: #fff;
   }
+  .viewport .placeholder {
+    position: absolute; inset: 0;
+    display: grid; place-content: center; gap: 6px;
+    text-align: center;
+    background: linear-gradient(135deg, #f4f5f7, #e3e5ea);
+    color: var(--muted); font-size: 14px;
+  }
+  .viewport .placeholder strong { color: var(--text); font-size: 20px; }
+  .viewport .shot {
+    position: absolute; inset: 0;
+    width: 100%; height: 100%;
+    object-fit: cover; object-position: top;
+    display: block;
+  }
   .viewport iframe {
     position: absolute; top: 0; left: 0;
     width: 1440px; height: 900px;
@@ -242,15 +256,16 @@
   const profile = {
     name: "Nicolás FGS.",
     bio: "Desarrollador Web Freelance. Consulta todos mis proyectos. Contáctame para el tuyo !!!",
-    email: "",            // p. ej. "tucorreo@ejemplo.com"
+    email: "dnico8679@gmail.com",
     linkedin: "",         // URL de tu perfil de LinkedIn
     instagram: "",        // URL de tu perfil de Instagram
   };
 
   const projects = [
     { name: "Web Tic Tac Xperience", url: "https://www.tictacxperience.com/" },
-    { name: "Web DJ Gonza",          url: "https://djgonza.es/" },
-    { name: "Web G. Scout Castores", url: "https://www.scoutscastores.com/" },
+    // embed: false → la web no permite mostrarse dentro de otra página; se enseña una captura
+    { name: "Web DJ Gonza",          url: "https://djgonza.es/",             embed: false },
+    { name: "Web G. Scout Castores", url: "https://www.scoutscastores.com/", embed: false },
   ];
   /* ================================== */
 
@@ -261,6 +276,16 @@
     chevron: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>',
     arrow: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg>',
   };
+
+  // Captura de la web (servicio gratuito mShots); la primera vez tarda unos segundos en generarse
+  const shot = (u) => `https://s.wordpress.com/mshots/v1/${encodeURIComponent(u)}?w=1440&h=900`;
+  function loadShot(img, tries = 0) {
+    img.onload = () => {
+      // mientras se genera, el servicio devuelve una imagen provisional más pequeña
+      if (img.naturalWidth < 1440 && tries < 8) setTimeout(() => loadShot(img, tries + 1), 3000);
+    };
+    img.src = img.dataset.src + (tries ? `&t=${tries}` : "");
+  }
 
   const host = (u) => new URL(u).hostname.replace(/^www\./, "");
 
@@ -281,6 +306,14 @@
 
   // Enlaces y proyectos
   const links = document.getElementById("links");
+  if (profile.email) {
+    links.insertAdjacentHTML("beforeend", `
+      <div class="item">
+        <a class="item-head" href="mailto:${profile.email}">
+          Contáctame: ${profile.email}<span class="icon">${icons.email.replace('<svg', '<svg width="18" height="18"')}</span>
+        </a>
+      </div>`);
+  }
   if (profile.linkedin) {
     links.insertAdjacentHTML("beforeend", `
       <div class="item">
@@ -302,11 +335,15 @@
               <span class="dot"></span><span class="dot"></span><span class="dot"></span>
               <span class="address">${host(p.url)}</span>
             </div>
-            <div class="viewport"><iframe title="${p.name}" data-src="${p.url}"></iframe></div>
+            <div class="viewport">${p.embed === false
+              ? `<a href="${p.url}" target="_blank" rel="noopener"><span class="placeholder"><strong>${host(p.url)}</strong>Pulsa para visitar la web ↗</span><img class="shot" onerror="this.remove()" alt="Captura de ${p.name}" data-src="${shot(p.url)}"></a>`
+              : `<iframe title="${p.name}" data-src="${p.url}"></iframe>`}</div>
           </div>
           <div class="preview-actions">
-            <button class="btn dark" data-open="${i}">Ver a pantalla completa</button>
-            <a class="btn" href="${p.url}" target="_blank" rel="noopener">Abrir web ↗</a>
+            ${p.embed === false
+              ? `<a class="btn dark" href="${p.url}" target="_blank" rel="noopener">Visitar la web ↗</a>`
+              : `<button class="btn dark" data-open="${i}">Ver a pantalla completa</button>
+                 <a class="btn" href="${p.url}" target="_blank" rel="noopener">Abrir web ↗</a>`}
           </div>
         </div></div></div>
       </div>`);
@@ -315,7 +352,8 @@
   function scalePreviews() {
     document.querySelectorAll(".viewport").forEach((vp) => {
       const w = vp.clientWidth;
-      if (w) vp.querySelector("iframe").style.transform = `scale(${w / 1440})`;
+      const f = vp.querySelector("iframe");
+      if (w && f) f.style.transform = `scale(${w / 1440})`;
     });
   }
   window.addEventListener("resize", scalePreviews);
@@ -328,7 +366,9 @@
     const open = item.classList.toggle("open");
     head.setAttribute("aria-expanded", open);
     const frame = item.querySelector("iframe");
-    if (open && !frame.src) frame.src = frame.dataset.src;
+    if (open && frame && !frame.src) frame.src = frame.dataset.src;
+    const img = item.querySelector("img.shot");
+    if (open && img && !img.src) loadShot(img);
     requestAnimationFrame(scalePreviews);
   });
 
